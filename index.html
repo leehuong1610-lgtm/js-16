@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random</title>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px; 
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px; 
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h2 { 
+            color: #1e293b; 
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus { 
+            border-color: #2563eb; 
+        }
+
+        #container {
+            display: flex;
+            flex-wrap: wrap; 
+            gap: 8px;
+            margin-top: 20px;
+            min-height: 40px;
+            justify-content: center; 
+        }
+
+        .tag {
+            background-color: #fb923c;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: 0.1s;
+        }
+
+        .active {
+            background-color: #2563eb;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 15px;
+            }
+            h2 {
+                font-size: 1.25rem;
+            }
+            textarea {
+                height: 100px;
+                font-size: 14px;
+            }
+            .tag {
+                padding: 5px 10px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Chọn ngẫu nhiên</h2>
+        <p>Nhập lựa chọn, cách nhau bằng dấu phẩy và sau đó enter</p>
+        
+        <textarea id="inputBox" placeholder="Ví dụ: Phở, Bún chả, Cơm tấm..."></textarea>
+        
+        <div id="container"></div>
+    </div>
+
+    <script>
+        const oNhap = document.getElementById('inputBox');
+        const vungChua = document.getElementById('container');
+
+        oNhap.addEventListener('input', function() {
+            const noiDung = oNhap.value;
+            const danhSachTam = noiDung.split(',');
+            
+            vungChua.innerHTML = '';
+
+            for (let i = 0; i < danhSachTam.length; i++) {
+                const chu = danhSachTam[i].trim(); 
+
+                if (chu !== "") {
+                    const theMoi = document.createElement('span');
+                    theMoi.className = 'tag';
+                    theMoi.innerText = chu;
+                    vungChua.appendChild(theMoi);
+                }
+            }
+        });
+
+        oNhap.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                
+                const giaTri = oNhap.value;
+                if (giaTri.trim() !== "") {
+                    oNhap.value = "";
+                    quaySoNgauNhien();
+                }
+            }
+        });
+
+        function quaySoNgauNhien() {
+            const tatCaThe = document.getElementsByClassName('tag');
+            if (tatCaThe.length === 0) return;
+
+            oNhap.disabled = true;
+
+            let soLanChay = 0;
+            const tongSoLan = 30; 
+
+            const thoiGian = setInterval(function() {
+                const viTriNgauNhien = Math.floor(Math.random() * tatCaThe.length);
+                const theDuocChon = tatCaThe[viTriNgauNhien];
+
+                theDuocChon.classList.add('active');
+
+                setTimeout(function() {
+                    theDuocChon.classList.remove('active');
+                }, 100);
+
+                soLanChay = soLanChay + 1;
+
+                if (soLanChay >= tongSoLan) {
+                    clearInterval(thoiGian);
+
+                    setTimeout(function() {
+                        const indexCuoi = Math.floor(Math.random() * tatCaThe.length);
+                        tatCaThe[indexCuoi].classList.add('active');
+                        oNhap.disabled = false;
+                    }, 100);
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
